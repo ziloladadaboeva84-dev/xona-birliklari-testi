@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xona birliklari testi</title>
+<meta name="claude:search" content="Uzbek-language online math quiz on place value, comparing and ordering numbers, rounding and Roman numerals: 20 multiple-choice questions, each with a worked step-by-step solution. Participants enter name, district and school and send a result code to the organizer, who collects the codes into a ranking table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout idea: one notebook page on graph paper, red margin rule, teacher-pen marks */
+  --bg:#EEF4FA; --grid:#D3E2F1; --paper:#FFFFFF; --ink:#14213D; --muted:#5B6B86;
+  --accent:#2748D8; --on-accent:#FFFFFF; --accent-soft:#E4EAFD; --margin:#E5484D; --ok:#1B8A4B; --ok-soft:#DFF3E7; --bad:#CF3A22; --bad-soft:#FBE4DF; --gold:#B7791F; --gold-soft:#FFF3D6; --line:#C9D6E6;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif; --font-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E131C; --grid:#18212F; --paper:#151C2A; --ink:#E7ECF6; --muted:#97A5BE;
+  --accent:#8AA2FF; --on-accent:#0E131C; --accent-soft:#1F2A4D; --margin:#F0686C; --ok:#5ED08D; --ok-soft:#163626; --bad:#FF8A73; --bad-soft:#3B1F1A; --gold:#F2C45A; --gold-soft:#3A2F14; --line:#2A3649; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E131C; --grid:#18212F; --paper:#151C2A; --ink:#E7ECF6; --muted:#97A5BE;
+  --accent:#8AA2FF; --on-accent:#0E131C; --accent-soft:#1F2A4D; --margin:#F0686C; --ok:#5ED08D; --ok-soft:#163626; --bad:#FF8A73; --bad-soft:#3B1F1A; --gold:#F2C45A; --gold-soft:#3A2F14; --line:#2A3649; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:400 18px/1.45 var(--font-body);min-height:100%;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font:700 15px/1 var(--font-display);letter-spacing:.02em;color:var(--muted);text-transform:uppercase}
+.topr{display:flex;gap:8px;align-items:center}
+.timer{font:700 16px/1 var(--font-display);font-variant-numeric:tabular-nums;background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px}
+.chip{font:700 15px/1 var(--font-display);background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--accent)}
+.chip:hover{border-color:var(--accent)}
+.page{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 1px 0 var(--line),0 10px 28px -18px rgba(20,33,61,.45);position:relative;padding:22px 20px 22px 28px}
+.page::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.85}
+.btn{border:0;border-radius:12px;padding:14px 20px;font:700 17px/1 var(--font-display);background:var(--accent);color:var(--on-accent);min-height:50px}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.lbl{font:700 14px/1 var(--font-display);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+</style>
+<main class="wrap" id="app">
+  <div class="top">
+    <span class="brand">Matematika testlari</span>
+    <span class="topr">
+      <button class="chip" id="open-board" type="button">Reyting</button>
+      <span class="timer" id="timer" hidden>00:00</span>
+    </span>
+  </div>
+
+  <!-- BOSHLASH -->
+  <section class="page" id="start">
+    <style>
+      #start h1{font-size:clamp(30px,7vw,46px);font-weight:800;letter-spacing:-.02em}
+      #start .lead{margin:12px 0 18px;color:var(--muted);max-width:52ch}
+      .field{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+      .field input{width:100%;border:2px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper);min-height:50px;font-size:18px}
+      .field input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+      .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .grp{margin:18px 0 0;padding:0;border:0}
+      .grp legend{padding:0;margin-bottom:8px}
+      .opts2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .pick{display:block;position:relative}
+      .pick input{position:absolute;opacity:0;inset:0;cursor:pointer}
+      .pick span{display:block;height:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}
+      .pick b{display:block;font:700 17px/1.2 var(--font-display)}
+      .pick small{display:block;color:var(--muted);font-size:15px;line-height:1.3;margin-top:4px}
+      .pick input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
+      .pick input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+      .privacy{margin:14px 0 0;color:var(--muted);font-size:15px}
+      .err{color:var(--bad);font:700 16px/1.3 var(--font-display);margin:12px 0 0;min-height:20px}
+      #start .btn{margin-top:6px;width:100%}
+      @media (max-width:520px){.two,.opts2{grid-template-columns:1fr}}
+    </style>
+    <h1>Xona birliklari</h1>
+    <p class="lead">Sonlarni taqqoslash, tartiblash, yaxlitlash va Rim raqamlari bo‘yicha 20 ta test. Har bir savoldan keyin to‘liq yechim chiqadi, natijangiz esa umumiy reytingga qo‘shiladi.</p>
+    <div class="two">
+      <div class="field"><label class="lbl" for="f-name">Ism</label><input id="f-name" autocomplete="given-name" maxlength="40"></div>
+      <div class="field"><label class="lbl" for="f-surname">Familiya</label><input id="f-surname" autocomplete="family-name" maxlength="40"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label class="lbl" for="f-district">Tuman</label><input id="f-district" autocomplete="off" maxlength="60" placeholder="Masalan: Chust tumani"></div>
+      <div class="field"><label class="lbl" for="f-school">Maktab</label><input id="f-school" autocomplete="off" maxlength="60" placeholder="Masalan: 12-maktab"></div>
+    </div>
+    <fieldset class="grp"><legend class="lbl">Qanday ishlaymiz?</legend>
+      <div class="opts2">
+        <label class="pick"><input type="radio" name="mode" id="mode-mashq" value="mashq" checked><span><b>Mashq</b><small>Javobdan keyin darhol yechim ko‘rinadi.</small></span></label>
+        <label class="pick"><input type="radio" name="mode" id="mode-imtihon" value="imtihon"><span><b>Imtihon</b><small>Yechimlar oxirida, natija bilan birga.</small></span></label>
+      </div>
+    </fieldset>
+    <p class="privacy">Ism, familiya, tuman, maktab va natijangiz umumiy reytingda hammaga ko‘rinadi.</p>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" id="go" type="button">Boshlash</button>
+  </section>
+
+  <!-- SAVOLLAR -->
+  <section id="quiz" hidden>
+    <style>
+      .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+      .cell{aspect-ratio:1;min-width:0;border:1.5px solid var(--line);background:var(--paper);border-radius:6px;font:700 13px/1 var(--font-display);padding:0;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+      .cell.done{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+      .cell.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+      .cell.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+      .cell.cur{outline:3px solid var(--ink);outline-offset:1px}
+      @media (max-width:520px){.cells{grid-template-columns:repeat(8,1fr)}}
+      #quiz .page{margin-top:12px}
+      .qno{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 15px/1 var(--font-display);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+      .qtext{font:700 clamp(19px,4.6vw,23px)/1.3 var(--font-display);margin:10px 0 14px;text-wrap:pretty}
+      .fig{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px;display:flex;justify-content:center;margin:0 0 16px}
+      .fig img{display:block;max-width:100%;height:auto;max-height:300px;width:auto}
+      .opts{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:0;list-style:none}
+      @media (min-width:560px){.opts{grid-template-columns:1fr 1fr}}
+      .opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 14px;min-height:56px;transition:border-color .12s,background .12s}
+      .opt .l{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 16px/1 var(--font-display)}
+      .opt .t{font-size:19px;font-weight:600;overflow-wrap:anywhere}
+      .opt:hover:not(:disabled){border-color:var(--accent)}
+      .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+      .opt.sel .l{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+      .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+      .opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+      .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+      .opt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+      .opt .mark{margin-left:auto;font:800 20px/1 var(--font-display)}
+      .opt.right .mark{color:var(--ok)} .opt.wrong .mark{color:var(--bad)}
+      .opt:disabled{cursor:default;color:inherit}
+      .opt.dim{opacity:.55}
+      .fb{margin:14px 0 0;font:800 20px/1.25 var(--font-display)}
+      .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+      .sol{margin:12px 0 0;border:2px solid var(--line);border-left:6px solid var(--margin);border-radius:12px;padding:14px 16px;background:var(--paper)}
+      .sol h3{font-size:18px;color:var(--accent);margin-bottom:8px}
+      .sol ol{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:6px}
+      .sol li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:18px}
+      .sol li::before{content:counter(s)")";font:800 16px/1.6 var(--font-display);color:var(--margin)}
+      .sol .rule{margin-top:12px;background:var(--gold-soft);border:1.5px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:17px}
+      .sol .rule b{color:var(--gold)}
+      .sol .final{margin-top:10px;background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:10px;padding:8px 12px;font-size:18px}
+      .sol .final b{color:var(--ok)}
+      .sol .note{margin:8px 0 0;color:var(--muted);font-size:15px}
+      .nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+      .nav .btn{flex:1}
+      .hint{margin:10px 0 0;color:var(--muted);font-size:15px}
+    </style>
+    <div class="cells" id="cells" role="group" aria-label="Savollar"></div>
+    <article class="page">
+      <div class="qno"><span id="qno">1-test</span><span id="qof">1 / 20</span></div>
+      <p class="qtext" id="qtext"></p>
+      <figure class="fig" id="figbox" style="margin-left:0;margin-right:0"><img id="fig" alt="Savolga chizma"></figure>
+      <ul class="opts" id="opts"></ul>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div id="solbox"></div>
+      <div class="nav">
+        <button class="btn ghost" id="prev" type="button">Oldingi</button>
+        <button class="btn" id="next" type="button">Keyingi</button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </article>
+  </section>
+
+  <!-- NATIJA -->
+  <section class="page" id="result" hidden>
+    <style>
+      #result h2{font-size:clamp(26px,6vw,36px);font-weight:800}
+      .who{color:var(--muted);margin:6px 0 0;font-size:17px}
+      .score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:12px 0 6px}
+      .score b{font:800 clamp(56px,16vw,92px)/.9 var(--font-display);letter-spacing:-.03em;color:var(--accent)}
+      .score span{font:700 22px/1.1 var(--font-display);color:var(--muted)}
+      .meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);margin:0 0 14px;font-size:16px;font-variant-numeric:tabular-nums}
+      .meta b{color:var(--ink)}
+      .rankbox{background:var(--gold-soft);border:1.5px solid var(--gold);border-radius:12px;padding:12px 14px;margin:0 0 12px;display:flex;flex-direction:column;gap:4px}
+      .rankbox b{font-family:var(--font-display)}
+      .saved{margin:0 0 14px;font:700 15px/1.3 var(--font-display)}
+      .saved.ok{color:var(--ok)} .saved.bad{color:var(--bad)} .saved.wait{color:var(--muted)}
+      .review{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px}
+      .rv{border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+      .rv summary{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;font-size:16px;cursor:pointer;list-style:none}
+      .rv summary::-webkit-details-marker{display:none}
+      .rv .n{font:800 16px/1 var(--font-display);color:var(--muted)}
+      .rv .q{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .rv .r{font:700 15px/1.2 var(--font-display);text-align:right;white-space:nowrap}
+      .rv.ok{background:var(--ok-soft);border-color:var(--ok)} .rv.ok .r{color:var(--ok)}
+      .rv.bad{background:var(--bad-soft);border-color:var(--bad)} .rv.bad .r{color:var(--bad)}
+      .rv .body{padding:4px 12px 12px;background:var(--paper)}
+      .rv .body .qq{font-weight:700;margin:6px 0}
+      .rv .body img{display:block;max-width:100%;max-height:200px;background:#fff;border-radius:8px;margin:6px 0;padding:6px}
+      .rv .body .sol{margin-top:8px}
+      .acts{display:flex;gap:10px;flex-wrap:wrap}
+      .acts .btn{flex:1 1 200px}
+      a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+      .codebox{border:2px solid var(--accent);border-left-width:6px;border-radius:12px;padding:12px 14px;margin:0 0 14px;background:var(--paper)}
+      .codebox h3{font-size:18px;color:var(--accent);margin:0 0 6px}
+      .codebox p{margin:0 0 8px;font-size:16px}
+      .codebox textarea,.adm textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg,var(--paper));color:inherit;font:15px/1.35 ui-monospace,Consolas,monospace;resize:vertical;word-break:break-all;margin:0 0 10px}
+    </style>
+    <h2 id="verdict">Natija</h2>
+    <p class="who" id="who"></p>
+    <div class="score"><b id="sc">0</b><span id="sc2">/ 20</span></div>
+    <p class="meta"><span>Foiz: <b id="pc">0%</b></span><span>Vaqt: <b id="tm">00:00</b></span><span>Rejim: <b id="md">Mashq</b></span></p>
+    <div class="rankbox" id="rankbox" hidden></div>
+    <p class="saved wait" id="saved"></p>
+    <div class="codebox" id="codebox" hidden>
+      <h3>Natija kodi</h3>
+      <p>Natijangiz umumiy reytingga o‘z-o‘zidan tushmaydi. Quyidagi kodni nusxalab, tashkilotchiga (Telegram orqali) yuboring. Reytingga shu kod orqali qo‘shiladi.</p>
+      <textarea id="codetxt" readonly rows="3" aria-label="Natija kodi"></textarea>
+      <div class="acts">
+        <button class="btn" id="code-copy" type="button">Kodni nusxalash</button>
+        <a class="btn ghost" id="code-tg" target="_blank" rel="noopener">Telegramda yuborish</a>
+      </div>
+      <p class="saved wait" id="code-msg" aria-live="polite"></p>
+    </div>
+    <ol class="review" id="review"></ol>
+    <div class="acts">
+      <button class="btn" id="redo-wrong" type="button">Xatolarni qayta ishlash</button>
+      <button class="btn ghost" id="see-board" type="button">Umumiy reyting</button>
+      <button class="btn ghost" id="dl-result" type="button" hidden>Natijani yuklab olish</button>
+      <button class="btn ghost" id="restart" type="button">Boshidan boshlash</button>
+    </div>
+    <p class="saved wait" id="dlm-result" aria-live="polite"></p>
+  </section>
+
+  <!-- UMUMIY RO'YXAT -->
+  <section class="page" id="board" hidden>
+    <style>
+      #board h2{font-size:clamp(26px,6vw,36px);font-weight:800}
+      .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+      .tab{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font:700 15px/1 var(--font-display)}
+      .tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+      .tabs .sp{flex:1}
+      .bnote{color:var(--muted);font-size:15px;margin:0 0 10px;min-height:20px}
+      .tbl{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+      .row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;position:relative;overflow:hidden}
+      .row .rk{font:800 20px/1 var(--font-display);color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+      .row.top1 .rk,.row.top2 .rk,.row.top3 .rk{color:var(--gold)}
+      .row.top1{background:var(--gold-soft);border-color:var(--gold)}
+      .row .nm{font:700 17px/1.2 var(--font-display);overflow-wrap:anywhere}
+      .row .sub{color:var(--muted);font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+      .row .sc{text-align:right;font:800 20px/1 var(--font-display);font-variant-numeric:tabular-nums}
+      .row .sc small{display:block;color:var(--muted);font:600 14px/1.3 var(--font-body);margin-top:3px}
+      .row.me{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+      .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);opacity:.55}
+      .empty{color:var(--muted);padding:18px 4px}
+      #board .acts{margin-top:16px}
+    </style>
+    <h2>Umumiy reyting</h2>
+    <p class="bnote" id="bnote" aria-live="polite"></p>
+    <ol class="tbl" id="tbl"></ol>
+    <div class="acts"><button class="btn" id="dl-board" type="button" hidden>Reytingni yuklab olish (Excel)</button><button class="btn ghost" id="board-back" type="button">Orqaga</button></div>
+    <p class="bnote" id="dlm-board" aria-live="polite"></p>
+  </section>
+  <!-- YIG'ISH (tashkilotchi uchun) -->
+  <section class="page adm" id="admin" hidden>
+    <h2>Natijalarni yig‘ish</h2>
+    <p class="bnote">Ishtirokchilar yuborgan natija kodlarini shu yerga qo‘ying. Telegramdagi xabarlarni butunlay nusxalab qo‘ysangiz ham bo‘ladi: sahifa kodlarni o‘zi topadi. Kodlar shu qurilmada saqlanadi va har safar qo‘shilganda reyting yangilanadi.</p>
+    <textarea id="adm-in" rows="5" placeholder="XBT1.… kodlarni shu yerga qo‘ying" aria-label="Natija kodlari"></textarea>
+    <div class="acts">
+      <button class="btn" id="adm-add" type="button">Reytingga qo‘shish</button>
+      <button class="btn ghost" id="adm-dl" type="button">Excel (CSV) yuklab olish</button>
+    </div>
+    <p class="bnote" id="adm-msg" aria-live="polite"></p>
+    <h3 id="adm-h" style="margin:14px 0 8px"></h3>
+    <ol class="tbl" id="adm-tbl"></ol>
+    <div class="acts" style="margin-top:16px">
+      <button class="btn ghost" id="adm-clear" type="button">Ro‘yxatni tozalash</button>
+      <button class="btn ghost" id="adm-back" type="button">Testga qaytish</button>
+    </div>
+  </section>
+  <p class="bnote" style="margin-top:26px;text-align:center"><a href="#yigish" id="adm-link" style="color:var(--muted)">Tashkilotchi uchun: natijalarni yig‘ish</a></p>
+</main>
+<script>
+const SETS = [{"id": 1, "name": "Testlar", "sub": "20 ta test", "tests": [{"q": "6 348 sonining minglar xonasida qaysi raqam turibdi?", "img": null, "o": ["6", "3", "4", "8"], "a": 0, "st": ["Xonalarni o‘ngdan chapga sanaymiz: 8 — birlar, 4 — o‘nlar, 3 — yuzlar, 6 — minglar.", "Minglar xonasida 6 turibdi."], "rule": "Xonalar o‘ngdan chapga: birlar, o‘nlar, yuzlar, minglar, o‘n minglar, yuz minglar.", "note": ""},{"q": "32 519 sonida 5 raqamining qiymati nechaga teng?", "img": null, "o": ["5", "50", "500", "5 000"], "a": 2, "st": ["32 519 da 9 — birlar, 1 — o‘nlar, 5 — yuzlar xonasida.", "Yuzlar xonasidagi 5 raqami 5 ta yuzlikni bildiradi: 500."], "rule": "Raqamning qiymati u turgan xonaga bog‘liq: yuzlar xonasidagi 5 — 500.", "note": ""},{"q": "716 284 sonining birlar sinfida qaysi son turibdi?", "img": null, "o": ["716", "284", "16", "7"], "a": 1, "st": ["Ko‘p xonali sonni o‘ngdan uchtadan sinflarga ajratamiz: 716 | 284.", "O‘ngdagi uchta raqam — birlar sinfi: 284. Chapdagisi — minglar sinfi: 716."], "rule": "Birlar sinfi — birlar, o‘nlar, yuzlar; minglar sinfi — minglar, o‘n minglar, yuz minglar.", "note": ""},{"q": "Olti yuz ming to‘qqiz yuz sakson soni qaysi?", "img": null, "o": ["600 980", "6 000 980", "60 980", "600 098"], "a": 0, "st": ["«Olti yuz ming» — minglar sinfida 600.", "«To‘qqiz yuz sakson» — birlar sinfida 980.", "Birga yozamiz: 600 980."], "rule": "Sonni sinflar bo‘yicha yozamiz: avval minglar sinfi, keyin birlar sinfi (har biri uch xonali).", "note": ""},{"q": "4 062 sonining xona qo‘shiluvchilari yig‘indisi qaysi?", "img": null, "o": ["4 000 + 60 + 2", "4 000 + 600 + 2", "400 + 60 + 2", "4 000 + 6 + 2"], "a": 0, "st": ["4 062 da: 4 ta minglik — 4 000, 0 ta yuzlik, 6 ta o‘nlik — 60, 2 ta birlik — 2.", "Nol turgan xona qo‘shiluvchi sifatida yozilmaydi: 4 000 + 60 + 2."], "rule": "Xona qo‘shiluvchisi = raqam · uning xona birligi (minglik, yuzlik, o‘nlik, birlik).", "note": ""},{"q": "70 000 + 2 000 + 300 + 5 yig‘indisi qaysi songa teng?", "img": null, "o": ["72 350", "7 235", "72 305", "72 035"], "a": 2, "st": ["7 ta o‘n minglik, 2 ta minglik, 3 ta yuzlik, 0 ta o‘nlik, 5 ta birlik.", "O‘nliklar yo‘q, shuning uchun o‘nlar xonasiga 0 yozamiz: 72 305."], "rule": "Bo‘sh qolgan xonaga 0 yoziladi.", "note": ""},{"q": "6 310 sonida nechta o‘nlik bor?", "img": null, "o": ["1", "63", "631", "6 310"], "a": 2, "st": ["Sonda jami nechta o‘nlik borligini topish uchun birlar raqamini tashlab yuboramiz.", "6 310 → 631. Demak, 631 ta o‘nlik bor."], "rule": "Sondagi jami o‘nliklar soni — oxirgi raqamdan boshqa barcha raqamlar.", "note": "1 — o‘nlar xonasidagi raqam; savol esa jami o‘nliklar sonini so‘rayapti."},{"q": "52 700 sonida nechta minglik bor?", "img": null, "o": ["52", "527", "2", "5 270"], "a": 0, "st": ["Jami minglik sonini topish uchun oxirgi uchta raqamni (yuzlar, o‘nlar, birlar) tashlab yuboramiz.", "52 700 → 52. Demak, 52 ta minglik bor."], "rule": "Sondagi jami minglar soni — oxirgi uchta raqamdan chapdagi son.", "note": ""},{"q": "3 minglik, 8 o‘nlik va 4 birlikdan iborat son qaysi?", "img": null, "o": ["384", "3 084", "3 804", "3 840"], "a": 1, "st": ["Minglar — 3, yuzlar — 0 (aytilmagan), o‘nlar — 8, birlar — 4.", "Son: 3 084."], "rule": "Aytilmagan xonaga 0 yoziladi.", "note": ""},{"q": "6 o‘n minglik va 9 yuzlikdan iborat son qaysi?", "img": null, "o": ["6 900", "60 090", "69 000", "60 900"], "a": 3, "st": ["O‘n minglar — 6, minglar — 0, yuzlar — 9, o‘nlar — 0, birlar — 0.", "Son: 60 900."], "rule": "Aytilmagan xonalarga 0 yoziladi.", "note": ""},{"q": "2 405, 2 045, 2 450, 2 054 sonlaridan eng kattasi qaysi?", "img": null, "o": ["2 405", "2 045", "2 450", "2 054"], "a": 2, "st": ["Hammasida minglar xonasi 2 — teng.", "Yuzlar xonasini solishtiramiz: 4, 0, 4, 0. Eng kattalari — 2 405 va 2 450.", "Ulardan o‘nlar xonasini solishtiramiz: 0 < 5. Eng kattasi — 2 450."], "rule": "Sonlarni katta xonadan boshlab solishtiramiz; teng bo‘lsa, keyingi xonaga o‘tamiz.", "note": ""},{"q": "7, 0, 3, 1 raqamlaridan tuzilgan eng kichik to‘rt xonali son qaysi?", "img": null, "o": ["0 137", "1 037", "1 307", "1 073"], "a": 1, "st": ["Son 0 bilan boshlana olmaydi, shuning uchun birinchi o‘ringa noldan keyingi eng kichik raqam — 1 qo‘yiladi.", "Qolgan raqamlarni o‘sish tartibida yozamiz: 0, 3, 7.", "Eng kichik son: 1 037."], "rule": "Eng kichik son: birinchi o‘ringa noldan farqli eng kichik raqam, qolganlari o‘sish tartibida.", "note": "0 137 — to‘rt xonali son emas."},{"q": "Qaysi taqqoslash to‘g‘ri?", "img": null, "o": ["9 008 > 9 080", "4 521 < 4 512", "3 999 < 4 000", "6 100 = 6 010"], "a": 2, "st": ["9 008 va 9 080: o‘nlar xonasida 0 < 8, demak 9 008 < 9 080 — noto‘g‘ri.", "4 521 va 4 512: o‘nlar xonasida 2 > 1, demak 4 521 > 4 512 — noto‘g‘ri.", "3 999 va 4 000: minglar xonasida 3 < 4 — to‘g‘ri.", "6 100 va 6 010 teng emas — noto‘g‘ri."], "rule": "Sonlarni katta xonadan boshlab solishtiramiz.", "note": ""},{"q": "8□26 > 8 626 tengsizlikda □ o‘rniga qo‘yiladigan eng kichik raqam qaysi?", "img": null, "o": ["6", "7", "8", "9"], "a": 1, "st": ["Minglar xonasi ikkalasida ham 8.", "□ = 6 bo‘lsa, 8 626 = 8 626 — teng, «katta» emas.", "□ = 7 bo‘lsa, 8 726 > 8 626 — to‘g‘ri. Demak, eng kichik raqam 7."], "rule": "Tengsizlikni tekshirish uchun raqamlarni bittadan qo‘yib ko‘ramiz.", "note": ""},{"q": "9 999 sonidan keyingi natural son qaysi?", "img": null, "o": ["9 998", "10 000", "9 000", "10 999"], "a": 1, "st": ["Keyingi son 1 ga katta: 9 999 + 1 = 10 000."], "rule": "Natural qatorda keyingi son 1 ga katta, oldingi son 1 ga kichik.", "note": "9 998 — oldingi son."},{"q": "Qaysi son juft?", "img": null, "o": ["3 457", "6 283", "8 014", "1 905"], "a": 2, "st": ["Juftlikni oxirgi raqam bo‘yicha aniqlaymiz.", "3 457 — 7, 6 283 — 3, 1 905 — 5: toq.", "8 014 — 4: juft."], "rule": "Oxirgi raqami 0, 2, 4, 6, 8 bo‘lgan son — juft.", "note": ""},{"q": "5 462 sonini yuzlikka yaxlitlang.", "img": null, "o": ["5 400", "5 500", "5 460", "6 000"], "a": 1, "st": ["Yuzlar xonasi — 4. Undan o‘ngdagi o‘nlar raqamiga qaraymiz: 6.", "6 ≥ 5, shuning uchun yuzlar raqami 1 ga ortadi: 4 → 5.", "O‘ngdagi raqamlar 0 bo‘ladi: 5 500."], "rule": "Yaxlitlanadigan xonadan o‘ngdagi raqam 5 yoki undan katta bo‘lsa — 1 qo‘shiladi, kichik bo‘lsa — o‘zgarmaydi; o‘ngdagilar 0 bo‘ladi.", "note": ""},{"q": "3 418 sonini minglikka yaxlitlang.", "img": null, "o": ["3 000", "4 000", "3 400", "3 500"], "a": 0, "st": ["Minglar xonasi — 3. Undan o‘ngdagi yuzlar raqamiga qaraymiz: 4.", "4 < 5, shuning uchun minglar raqami o‘zgarmaydi.", "O‘ngdagi raqamlar 0 bo‘ladi: 3 000."], "rule": "Yaxlitlanadigan xonadan o‘ngdagi raqam 5 dan kichik bo‘lsa, xona raqami o‘zgarmaydi.", "note": ""},{"q": "XLII qaysi songa teng?", "img": null, "o": ["62", "42", "38", "52"], "a": 1, "st": ["XL: X (10) L (50) dan oldin turibdi — ayiriladi: 50 − 10 = 40.", "II = 2.", "XLII = 40 + 2 = 42."], "rule": "I = 1, V = 5, X = 10, L = 50, C = 100. Kichik raqam kattadan oldin tursa ayiriladi, keyin tursa qo‘shiladi.", "note": ""},{"q": "28 sonini Rim raqamlari bilan yozing.", "img": null, "o": ["XXVIII", "XXIIX", "IIXXX", "XVIII"], "a": 0, "st": ["28 = 20 + 8.", "20 = XX, 8 = VIII (5 + 3).", "28 = XXVIII."], "rule": "Rim raqamlarida bir xil belgi ketma-ket ko‘pi bilan 3 marta yoziladi.", "note": "XVIII = 18."}]}];
+const LET="ABCD";
+const $=id=>document.getElementById(id);
+const LS="xbt-v1";
+let S=null;                 // joriy urinish
+let form={name:"",surname:"",district:"",school:"",set:1,mode:"mashq"};
+let view="start", prevView="start";
+let tick=null;
+let dbRows=[], dbOk=false, dbState="wait"; // wait | ok | none | slow
+let localRows=[];
+
+let dbh=null;
+
+/* ---------- yordamchilar ---------- */
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const clean=s=>String(s||"").replace(/\s+/g," ").trim();
+const key=s=>clean(s).toLowerCase();
+const pkOf=w=>[w.name,w.surname,w.district,w.school].map(key).join("|");
+const setOf=id=>SETS.find(x=>x.id===id);
+const elapsed=()=>((S.end||Date.now())-S.t0)/1000;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+try{localRows=JSON.parse(localStorage.getItem(LS)||"[]").filter(r=>r&&typeof r==="object")}catch(_){localRows=[]}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(localRows.slice(-200)))}catch(_){}}
+
+/* ---------- ko'rinishlar ---------- */
+function show(name){
+  if(view!=="board") prevView=view;
+  view=name;
+  for(const id of ["start","quiz","result","board","admin"]) $(id).hidden = id!==name;
+  $("timer").hidden = name!=="quiz";
+  window.scrollTo(0,0);
+  if(name==="board") renderBoard();
+  if(name==="admin") renderAdmin();
+  snap();
+}
+function startTimer(){
+  clearInterval(tick);
+  const draw=()=>{ if(S&&!S.finished) $("timer").textContent=fmt(elapsed()); };
+  draw(); tick=setInterval(draw,1000);
+}
+
+/* ---------- yechim bloki ---------- */
+function solEl(T,withAnswer){
+  const d=el("div","sol");
+  d.appendChild(el("h3",null,"Yechilishi"));
+  const ol=el("ol"); T.st.forEach(s=>ol.appendChild(el("li",null,s))); d.appendChild(ol);
+  const r=el("div","rule"); r.appendChild(el("b",null,"Qoida / formula: ")); r.appendChild(document.createTextNode(T.rule)); d.appendChild(r);
+  const f=el("div","final"); f.appendChild(el("b",null,"Javob: ")); f.appendChild(document.createTextNode(LET[T.a]+") "+T.o[T.a])); d.appendChild(f);
+  if(T.note) d.appendChild(el("p","note","Eslatma: "+T.note));
+  return d;
+}
+
+/* ---------- test ---------- */
+function tests(){return setOf(S.set).tests}
+function cur(){return S.order[S.pos]}
+function answered(i){return S.ans[i]!==undefined}
+function renderCells(){
+  const box=$("cells"); box.textContent="";
+  S.order.forEach((ti,p)=>{
+    const b=el("button","cell",String(ti+1)); b.type="button"; b.id="cell-"+p;
+    b.setAttribute("aria-label",(ti+1)+"-test");
+    if(answered(ti)){ if(S.mode==="mashq") b.classList.add(S.ans[ti]===tests()[ti].a?"ok":"bad"); else b.classList.add("done"); }
+    if(p===S.pos){b.classList.add("cur");b.setAttribute("aria-current","step")}
+    b.addEventListener("click",()=>{S.pos=p;render()});
+    box.appendChild(b);
+  });
+}
+function render(){
+  const ti=cur(), T=tests()[ti], a=S.ans[ti], lock=S.mode==="mashq"&&a!==undefined;
+  renderCells();
+  $("qno").textContent=(ti+1)+"-test";
+  $("qof").textContent=(S.pos+1)+" / "+S.order.length;
+  $("qtext").textContent=T.q;
+  $("figbox").hidden=!T.img; if(T.img) $("fig").src=T.img;
+  const ul=$("opts"); ul.textContent="";
+  T.o.forEach((txt,k)=>{
+    const li=el("li"), b=el("button","opt"); b.type="button"; b.id="opt-"+k;
+    b.append(el("span","l",LET[k]),el("span","t",txt));
+    if(lock){
+      b.disabled=true;
+      if(k===T.a){b.classList.add("right");b.append(el("span","mark","✓"))}
+      else if(k===a){b.classList.add("wrong");b.append(el("span","mark","✗"))}
+      else b.classList.add("dim");
+    } else if(k===a) b.classList.add("sel");
+    b.addEventListener("click",()=>choose(k));
+    li.appendChild(b); ul.appendChild(li);
+  });
+  const f=$("fb"); f.className="fb"; f.textContent=""; $("solbox").textContent="";
+  if(lock){
+    if(a===T.a){f.classList.add("ok");f.textContent="To‘g‘ri!"}
+    else{f.classList.add("bad");f.textContent="Noto‘g‘ri. To‘g‘ri javob: "+LET[T.a]+") "+T.o[T.a]}
+    $("solbox").appendChild(solEl(T));
+  }
+  const last=S.pos===S.order.length-1;
+  $("prev").disabled=S.pos===0;
+  $("next").textContent=last?"Yakunlash":"Keyingi";
+  $("next").disabled = S.mode==="mashq" && !answered(ti);
+  const left=S.order.filter(i=>!answered(i)).length;
+  $("hint").textContent = S.mode==="imtihon" && last && left>0 ? "Javobsiz savollar: "+left+". Ular noto‘g‘ri hisoblanadi." : "Klaviaturada A, B, C, D tugmalari va strelkalar ishlaydi.";
+  snap();
+}
+function choose(k){
+  const ti=cur();
+  if(S.mode==="mashq" && answered(ti)) return;
+  S.ans[ti]=k; render();
+  if(S.mode==="mashq"){ const sb=$("fb"); if(sb.scrollIntoView) sb.scrollIntoView({block:"center",behavior:"smooth"}); }
+}
+function go(d){
+  const n=S.pos+d;
+  if(n<0) return;
+  if(n>=S.order.length){ finish(); return; }
+  S.pos=n; render(); window.scrollTo(0,0);
+}
+
+/* ---------- yakun ---------- */
+function runResult(){
+  const T=tests(); const total=S.order.length;
+  const right=S.order.filter(i=>S.ans[i]===T[i].a).length;
+  return {right,total,pct:Math.round(right*100/total)};
+}
+function finish(){
+  S.finished=true; if(!S.end) S.end=Date.now(); clearInterval(tick);
+  const {right,total,pct}=runResult(); const T=tests();
+  $("sc").textContent=right; $("sc2").textContent="/ "+total;
+  $("pc").textContent=pct+"%"; $("tm").textContent=fmt(elapsed());
+  $("md").textContent=S.mode==="mashq"?"Mashq":"Imtihon";
+  $("who").textContent=S.who.name+" "+S.who.surname+" · "+(S.who.district||"")+", "+(S.who.school||"");
+  $("verdict").textContent = pct>=90?"Ajoyib natija!":pct>=70?"Yaxshi natija":pct>=50?"Qoniqarli, yana mashq qiling":"Qayta urinib ko‘ring";
+  const ol=$("review"); ol.textContent=""; const wrong=[];
+  S.order.forEach(i=>{
+    const t=T[i], a=S.ans[i], ok=a===t.a; if(!ok) wrong.push(i);
+    const li=el("li"); const d=el("details","rv "+(ok?"ok":"bad"));
+    const sm=el("summary");
+    sm.append(el("span","n",String(i+1)),el("span","q",t.q),
+      el("span","r", ok?"✓ "+LET[a]:(a===undefined?"— ":"✗ "+LET[a]+" ")+"→ "+LET[t.a]));
+    const body=el("div","body");
+    body.appendChild(el("p","qq",t.q));
+    if(t.img){const im=el("img"); im.src=t.img; im.alt="Chizma"; body.appendChild(im)}
+    body.appendChild(el("p",null,"Sizning javobingiz: "+(a===undefined?"yo‘q":LET[a]+") "+t.o[a])+".  To‘g‘ri javob: "+LET[t.a]+") "+t.o[t.a]));
+    body.appendChild(solEl(t));
+    d.append(sm,body); li.appendChild(d); ol.appendChild(li);
+  });
+  S.wrong=wrong;
+  $("redo-wrong").hidden = wrong.length===0;
+  $("redo-wrong").textContent="Xatolarni qayta ishlash ("+wrong.length+")";
+  $("rankbox").hidden=true;
+  show("result");
+  if(!S.partial && !S.saved){ S.saved=true; submitResult(); }
+  else if(S.partial){ setSaved("wait","Bu qayta ishlash. Natija reytingga qo‘shilmaydi."); }
+  renderRank();
+  if(!S.partial && !dbh) renderCode();
+}
+
+/* ---------- natijani saqlash ---------- */
+function setSaved(cls,txt){const p=$("saved"); p.className="saved "+cls; p.textContent=txt}
+async function submitResult(){
+  const {right,total,pct}=runResult();
+  const rec={name:S.who.name,surname:S.who.surname,district:S.who.district||"",school:S.who.school||"",
+    pk:pkOf(S.who),
+    set:S.set,mode:S.mode,score:right,total,pct,time:Math.round(elapsed()),at:Date.now()};
+  setSaved("wait","Natija reytingga yozilmoqda…");
+  $("codebox").hidden=true;
+  let done=false;
+  try{
+    if(dbh){ await dbh.collection("results").add(rec); done=true; }
+  }catch(_){ done=false; }
+  if(done){ setSaved("ok","Natija umumiy reytingga yozildi ✓"); }
+  else{
+    rec.local=true; localRows.push(rec); saveLocal();
+    setSaved("bad", "Natija shu qurilmada saqlandi. Umumiy reytingga qo‘shilishi uchun pastdagi natija kodini tashkilotchiga yuboring.");
+    renderRank(); if(view==="board") renderBoard();
+    renderCode();
+  }
+}
+
+/* ---------- reyting hisoblash ---------- */
+function allRows(){
+  const rows=dbRows.slice();
+  for(const r of localRows) rows.push(r);
+  return rows;
+}
+function bestEntries(rows){
+  const m=new Map();
+  for(const r of rows){
+    if(!r||typeof r.pct!=="number"||!r.pk) continue;
+    const k=r.pk+"#"+r.set; const o=m.get(k);
+    if(!o || r.score>o.score || (r.score===o.score && r.time<o.time)) m.set(k,r);
+  }
+  return [...m.values()];
+}
+const byPeople=(a,b)=>b.pct-a.pct||a.time-b.time||a.at-b.at;
+function renderRank(){
+  if(view!=="result"||!S||!S.who) return;
+  if(S.partial){ $("rankbox").hidden=true; return; }
+  const me=pkOf(S.who);
+  const list=bestEntries(allRows()).sort(byPeople);
+  const pos=list.findIndex(e=>e.pk===me)+1;
+  const bx=$("rankbox"); bx.textContent="";
+  if(pos>0){ const p=el("div"); p.append(el("b",null,"Reytingdagi o‘rningiz: "+pos+"-o‘rin"),document.createTextNode(" ("+list.length+" ta ishtirokchi ichida)")); bx.appendChild(p); }
+  bx.hidden = !bx.childNodes.length;
+}
+
+/* ---------- umumiy reyting ---------- */
+function renderBoard(){
+  const note=$("bnote");
+  note.textContent = dbState==="wait"?"Reyting yuklanmoqda…":dbState==="slow"?"Reytingni hozircha yuklab bo‘lmadi. Ma’lumot eskirgan bo‘lishi mumkin.":dbState==="none"?"Umumiy reytingga ulanilmadi. Faqat shu qurilmadagi natijalar ko‘rinadi.":"";
+  const list=bestEntries(allRows()).sort(byPeople).slice(0,200);
+  const me=S&&S.who?pkOf(S.who):"";
+  const ol=$("tbl"); ol.textContent="";
+  if(!list.length){ ol.appendChild(el("li","empty","Hozircha natija yo‘q. Birinchi bo‘lib testni yeching.")); return; }
+  list.forEach((e,i)=>{
+    const li=el("li","row"+(i<3?" top"+(i+1):"")+(e.pk===me?" me":""));
+    li.appendChild(el("span","rk",String(i+1)));
+    const mid=el("div"); mid.appendChild(el("div","nm",e.name+" "+e.surname));
+    mid.appendChild(el("div","sub",[e.district,e.school].filter(Boolean).join(", ")));
+    li.appendChild(mid);
+    const sc=el("div","sc",e.pct+"%"); sc.appendChild(el("small",null,e.score+"/"+e.total+" · "+fmt(e.time)));
+    li.appendChild(sc);
+    const bar=el("span","bar"); bar.style.width=e.pct+"%"; li.appendChild(bar);
+    ol.appendChild(li);
+  });
+}
+
+/* ---------- boshlash ---------- */
+function readForm(){
+  form.name=clean($("f-name").value); form.surname=clean($("f-surname").value); form.district=clean($("f-district").value); form.school=clean($("f-school").value);
+  form.set=1;
+  form.mode=document.querySelector('input[name="mode"]:checked').value;
+}
+function begin(order,partial){
+  S={set:form.set,mode:form.mode,who:{name:form.name,surname:form.surname,district:form.district,school:form.school},order,pos:0,ans:Object.create(null),t0:Date.now(),end:0,finished:false,partial:!!partial,saved:false};
+  try{localStorage.setItem(LS+"-who",JSON.stringify({name:form.name,surname:form.surname,district:form.district,school:form.school}))}catch(_){}
+  show("quiz"); startTimer(); render();
+}
+$("go").addEventListener("click",()=>{
+  readForm();
+  const bad=form.name.length<2?"Ismingizni yozing.":form.surname.length<2?"Familiyangizni yozing.":form.district.length<2?"Tumaningizni yozing.":form.school.length<2?"Maktabingizni yozing.":"";
+  $("err").textContent=bad; if(bad) return;
+  begin(setOf(form.set).tests.map((_,i)=>i),false);
+});
+$("prev").addEventListener("click",()=>go(-1));
+$("next").addEventListener("click",()=>go(1));
+$("restart").addEventListener("click",()=>{clearInterval(tick);S=null;show("start")});
+$("redo-wrong").addEventListener("click",()=>{ if(S&&S.wrong&&S.wrong.length){ begin(S.wrong.slice(),true); } });
+$("see-board").addEventListener("click",()=>show("board"));
+$("open-board").addEventListener("click",()=>{ if(view==="board") return; show("board") });
+$("board-back").addEventListener("click",()=>show(prevView==="board"?"start":prevView));
+document.addEventListener("keydown",e=>{
+  if(view!=="quiz"||!S||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.target&&e.target.tagName==="INPUT") return;
+  const k=e.key.toLowerCase(); const i="abcd1234".indexOf(k);
+  if(i>=0){choose(i%4);return}
+  if(e.key==="ArrowRight"&&!$("next").disabled) go(1);
+  if(e.key==="ArrowLeft"&&!$("prev").disabled) go(-1);
+});
+
+/* ---------- holatni saqlash (sahifa yangilansa) ---------- */
+function snap(){
+  try{
+    window.claude?.hot?.snapshot?.(()=>({view,S:S?{set:S.set,mode:S.mode,who:S.who,order:S.order,pos:S.pos,ans:S.ans,t0:S.t0,end:S.end,finished:S.finished,partial:S.partial,saved:S.saved}:null,
+      form:{name:$("f-name").value,surname:$("f-surname").value,district:$("f-district").value,school:$("f-school").value}}));
+  }catch(_){}
+}
+for(const id of ["f-name","f-surname","f-district","f-school"]) $(id).addEventListener("input",snap);
+function restore(d){
+  try{
+    const w=JSON.parse(localStorage.getItem(LS+"-who")||"null");
+    if(w){$("f-name").value=w.name||"";$("f-surname").value=w.surname||"";$("f-district").value=w.district||"";$("f-school").value=w.school||""}
+  }catch(_){}
+  const f=d&&d.form; if(f){ if(f.name)$("f-name").value=f.name; if(f.surname)$("f-surname").value=f.surname; if(f.district)$("f-district").value=f.district; if(f.school)$("f-school").value=f.school; }
+  const s=d&&d.S;
+  if(s&&Array.isArray(s.order)&&s.order.length&&setOf(s.set)){
+    S={set:s.set,mode:s.mode,who:s.who,order:s.order,pos:Math.min(s.pos|0,s.order.length-1),ans:Object.assign(Object.create(null),s.ans),t0:s.t0,end:s.end||0,finished:!!s.finished,partial:!!s.partial,saved:!!s.saved};
+    form.set=S.set; form.mode=S.mode; form.name=S.who.name; form.surname=S.who.surname; form.district=S.who.district||""; form.school=S.who.school||"";
+    if(S.finished){ const sv=S.saved; S.saved=true; finish(); S.saved=sv; if(sv) setSaved("ok","Natija umumiy reytingga yozilgan."); return; }
+    show("quiz"); startTimer(); render(); return;
+  }
+  show("start");
+}
+
+/* ---------- umumiy ro'yxatga ulanish ---------- */
+async function connect(){
+  let timer=setTimeout(()=>{ if(dbState==="wait"){dbState="slow"; if(view==="board") renderBoard();} },10000);
+  try{
+    dbh = window.claude&&window.claude.use ? await window.claude.use("db") : null;
+  }catch(_){ dbh=null }
+  if(!dbh){ clearTimeout(timer); dbState="none"; if(view==="board") renderBoard(); return; }
+  try{
+    dbh.collection("results").orderBy("at","desc").limit(1000).onSnapshot(snap=>{
+      clearTimeout(timer);
+      dbRows=snap.docs.map(d=>d.data()).filter(Boolean);
+      dbState="ok";
+      if(view==="board") renderBoard(); renderRank();
+    },()=>{ clearTimeout(timer); dbState="slow"; if(view==="board") renderBoard(); });
+  }catch(_){ clearTimeout(timer); dbState="slow"; }
+}
+
+/* ---------- yuklab olish ---------- */
+let dl=null;
+const two=n=>String(n).padStart(2,"0");
+const stamp=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate())+" "+two(d.getHours())+":"+two(d.getMinutes())};
+const csvCell=v=>{let s=String(v==null?"":v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fname=s=>clean(s).replace(/[^\p{L}\p{N}]+/gu,"_").replace(/^_+|_+$/g,"")||"natija";
+async function saveFile(filename,data,msgId){
+  const m=$(msgId); m.textContent="";
+  try{
+    await dl.save({filename,data});
+    m.textContent="Fayl saqlandi: "+filename;
+  }catch(e){
+    const c=e&&e.code;
+    m.textContent = c==="declined"?"Saqlash bekor qilindi."
+      : c==="host_unavailable"?"Bu ilovada fayl saqlab bo‘lmaydi. Sahifani brauzerda yoki kompyuterda oching."
+      : c==="rate_limited"?"Biroz kutib, qayta bosing."
+      : "Faylni saqlab bo‘lmadi.";
+  }
+}
+function csvOf(list){
+  const head=["O‘rin","Ism","Familiya","Tuman","Maktab","To‘g‘ri javoblar","Jami savol","Foiz","Vaqt","Rejim","Sana"];
+  const rows=list.map((e,i)=>[i+1,e.name,e.surname,e.district||"",e.school||"",e.score,e.total,e.pct+"%",fmt(e.time),e.mode==="mashq"?"Mashq":"Imtihon",stamp(e.at)]);
+  return "\ufeff"+[head,...rows].map(r=>r.map(csvCell).join(",")).join("\r\n");
+}
+$("dl-board").addEventListener("click",()=>{
+  const list=bestEntries(allRows()).sort(byPeople);
+  if(!list.length){ $("dlm-board").textContent="Hozircha natija yo‘q."; return; }
+  saveFile("Reyting_xona_birliklari.csv",csvOf(list),"dlm-board");
+});
+$("dl-result").addEventListener("click",()=>{
+  if(!S||!S.finished) return;
+  const T=tests(), {right,total,pct}=runResult(), w=S.who;
+  const qs=S.order.map(i=>{
+    const t=T[i], a=S.ans[i], ok=a===t.a;
+    return '<section class="q '+(ok?"ok":"bad")+'"><h3>'+(i+1)+'-test '+(ok?"✓":"✗")+'</h3><p><b>'+esc(t.q)+'</b></p>'+
+      '<ol type="A">'+t.o.map((o,k)=>'<li'+(k===t.a?' class="right"':(k===a?' class="wrong"':''))+'>'+esc(o)+'</li>').join("")+'</ol>'+
+      '<p>Sizning javobingiz: <b>'+(a===undefined?"yo‘q":LET[a]+") "+esc(t.o[a]))+'</b>. To‘g‘ri javob: <b>'+LET[t.a]+") "+esc(t.o[t.a])+'</b>.</p>'+
+      '<h4>Yechilishi</h4><ol>'+t.st.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol>'+
+      '<p class="rule"><b>Qoida / formula:</b> '+esc(t.rule)+'</p>'+(t.note?'<p class="note">Eslatma: '+esc(t.note)+'</p>':'')+
+      (t.img?'<p class="note">Chizma sahifadagi '+(i+1)+'-testda ko‘rinadi.</p>':'')+'</section>';
+  }).join("");
+  const html='<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Natija</title><style>body{font:17px/1.5 Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#14213d}h1{margin:0 0 4px}h3{margin:0 0 6px}h4{margin:10px 0 4px;color:#2748d8}.sum{background:#eef4fa;border-radius:10px;padding:12px 16px;margin:12px 0 20px}.q{border:1.5px solid #c9d6e6;border-left:6px solid #1b8a4b;border-radius:10px;padding:12px 16px;margin:0 0 14px;break-inside:avoid}.q.bad{border-left-color:#cf3a22}li.right{color:#1b8a4b;font-weight:700}li.wrong{color:#cf3a22;text-decoration:line-through}.rule{background:#fff3d6;border-radius:8px;padding:6px 10px}.note{color:#5b6b86;font-size:15px}</style></head><body>'+
+    '<h1>Xona birliklari testi</h1><div class="sum"><b>'+esc(w.name)+' '+esc(w.surname)+'</b><br>'+esc(w.district||"")+', '+esc(w.school||"")+'<br>Natija: <b>'+right+' / '+total+' ('+pct+'%)</b> · Vaqt: '+fmt(elapsed())+' · Sana: '+stamp(S.end||Date.now())+'</div>'+qs+'</body></html>';
+  saveFile("Natija_"+fname(w.name+" "+w.surname)+".html",html,"dlm-result");
+});
+dl={save:async({filename,data})=>{const type=/\.csv$/.test(filename)?"text/csv;charset=utf-8":"text/html;charset=utf-8";const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return {status:"saved"}}};
+(async()=>{ try{ const d=window.claude&&window.claude.use ? await window.claude.use("downloads") : null; if(d) dl=d }catch(_){}
+  $("dl-board").hidden=false; $("dl-result").hidden=false; })();
+
+/* ---------- natija kodi (umumiy baza bo'lmaganda) ---------- */
+const CODE_RE=/XBT1\.[A-Za-z0-9_-]+\.[a-z0-9]+/g;
+function hash32(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)}
+function b64u(str){const b=new TextEncoder().encode(str);let s="";b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function unb64u(p){p=p.replace(/-/g,"+").replace(/_/g,"/");while(p.length%4)p+="=";const s=atob(p);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder("utf-8",{fatal:true}).decode(b)}
+function makeCode(rec){
+  const payload=b64u(JSON.stringify([rec.name,rec.surname,rec.district,rec.school,rec.score,rec.total,rec.time,rec.mode==="mashq"?"m":"i",rec.at]));
+  return "XBT1."+payload+"."+hash32(payload);
+}
+function parseCode(code){
+  try{
+    const [tag,payload,sum]=code.split(".");
+    if(tag!=="XBT1"||!payload||hash32(payload)!==sum) return null;
+    const a=JSON.parse(unb64u(payload));
+    if(!Array.isArray(a)||a.length!==9) return null;
+    const [name,surname,district,school,score,total,time,m,at]=a;
+    if([name,surname,district,school].some(x=>typeof x!=="string"||x.length>80)) return null;
+    if(![score,total,time,at].every(Number.isFinite)||total<1||total>60||score<0||score>total||time<0||time>86400*3) return null;
+    if(!clean(name)||!clean(surname)) return null;
+    const w={name:clean(name),surname:clean(surname),district:clean(district),school:clean(school)};
+    return Object.assign(w,{pk:pkOf(w),set:1,mode:m==="m"?"mashq":"imtihon",score,total,pct:Math.round(score*100/total),time:Math.round(time),at,fromCode:true});
+  }catch(_){ return null }
+}
+function renderCode(){
+  if(!S||S.partial||!S.finished) return;
+  const {right,total}=runResult();
+  const rec={name:S.who.name,surname:S.who.surname,district:S.who.district||"",school:S.who.school||"",score:right,total,time:Math.round(elapsed()),mode:S.mode,at:S.end||Date.now()};
+  const code=makeCode(rec);
+  $("codetxt").value=code;
+  $("code-tg").href="https://t.me/share/url?url="+encodeURIComponent(code)+"&text="+encodeURIComponent("Natija kodi: "+rec.name+" "+rec.surname);
+  $("code-msg").textContent="";
+  $("codebox").hidden=false;
+}
+$("code-copy").addEventListener("click",async()=>{
+  const ta=$("codetxt"), m=$("code-msg");
+  try{ await navigator.clipboard.writeText(ta.value); m.textContent="Kod nusxalandi ✓"; return }catch(_){}
+  try{ ta.focus(); ta.select(); ta.setSelectionRange(0,ta.value.length); m.textContent=document.execCommand("copy")?"Kod nusxalandi ✓":"Kodni belgilab, qo‘lda nusxalang."; }catch(_){ m.textContent="Kodni belgilab, qo‘lda nusxalang."; }
+});
+$("codetxt").addEventListener("focus",e=>e.target.select());
+
+/* ---------- tashkilotchi: kodlarni yig'ish ---------- */
+const ADM="xbt-admin";
+let admRows=[];
+try{admRows=JSON.parse(localStorage.getItem(ADM)||"[]").filter(r=>r&&typeof r==="object"&&r.pk)}catch(_){admRows=[]}
+function admSave(){try{localStorage.setItem(ADM,JSON.stringify(admRows))}catch(_){}}
+function renderAdmin(){
+  const list=bestEntries(admRows).sort(byPeople);
+  $("adm-h").textContent=list.length?"Reyting: "+list.length+" ta ishtirokchi":"";
+  const ol=$("adm-tbl"); ol.textContent="";
+  if(!list.length){ ol.appendChild(el("li","empty","Hozircha kod qo‘shilmagan.")); return; }
+  list.forEach((e,i)=>{
+    const li=el("li","row"+(i<3?" top"+(i+1):""));
+    li.appendChild(el("span","rk",String(i+1)));
+    const mid=el("div"); mid.appendChild(el("div","nm",e.name+" "+e.surname));
+    mid.appendChild(el("div","sub",[e.district,e.school].filter(Boolean).join(", ")));
+    li.appendChild(mid);
+    const sc=el("div","sc",e.pct+"%"); sc.appendChild(el("small",null,e.score+"/"+e.total+" · "+fmt(e.time)));
+    li.appendChild(sc);
+    const bar=el("span","bar"); bar.style.width=e.pct+"%"; li.appendChild(bar);
+    ol.appendChild(li);
+  });
+}
+$("adm-add").addEventListener("click",()=>{
+  const codes=($("adm-in").value.match(CODE_RE)||[]);
+  let added=0,dup=0,bad=0;
+  if(!codes.length){ $("adm-msg").textContent="Matnda natija kodi topilmadi. Kod «XBT1.» bilan boshlanadi."; return; }
+  for(const c of new Set(codes)){
+    const r=parseCode(c);
+    if(!r){ bad++; continue; }
+    if(admRows.some(x=>x.pk===r.pk&&x.at===r.at&&x.score===r.score)){ dup++; continue; }
+    admRows.push(r); added++;
+  }
+  admSave(); renderAdmin();
+  $("adm-msg").textContent=added+" ta yangi natija qo‘shildi"+(dup?", "+dup+" tasi avval qo‘shilgan":"")+(bad?", "+bad+" ta kod buzilgan (to‘liq nusxalanmagan) — egasidan qayta so‘rang":"")+".";
+  if(added) $("adm-in").value="";
+});
+$("adm-dl").addEventListener("click",()=>{
+  const list=bestEntries(admRows).sort(byPeople);
+  if(!list.length){ $("adm-msg").textContent="Hozircha natija yo‘q."; return; }
+  saveFile("Reyting_xona_birliklari.csv",csvOf(list),"adm-msg");
+});
+let clearArmed=0;
+$("adm-clear").addEventListener("click",()=>{
+  if(!admRows.length) return;
+  if(Date.now()-clearArmed>6000){ clearArmed=Date.now(); $("adm-msg").textContent="Hamma natijani o‘chirish uchun 6 soniya ichida yana bir marta bosing."; return; }
+  admRows=[]; admSave(); renderAdmin(); $("adm-msg").textContent="Ro‘yxat tozalandi."; clearArmed=0;
+});
+$("adm-back").addEventListener("click",()=>{ history.replaceState(null,"",location.pathname+location.search); show("start") });
+$("adm-link").addEventListener("click",e=>{ e.preventDefault(); show("admin") });
+
+if(location.hash==="#yigish") setTimeout(()=>show("admin"),0);
+window.addEventListener("hashchange",()=>{ if(location.hash==="#yigish") show("admin") });
+if(window.claude?.hot?.ready) window.claude.hot.ready(restore); else restore({});
+connect();
+</script>
+</body>
+</html>
